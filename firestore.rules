@@ -1,0 +1,208 @@
+    rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isString(value) {
+      return value is string;
+    }
+
+    function isBool(value) {
+      return value is bool;
+    }
+
+    function isValidDateString(value) {
+      return isString(value) && value.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isWeekKey(value) {
+      return isString(value) && value.matches('^\\d{4}-\\d{2}-\\d{2}_\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidStudentId(value) {
+      return isString(value) && value.size() >= 4 && value.size() <= 30;
+    }
+
+    function hasOnlyKeys(data, allowed) {
+      return data.keys().hasOnly(allowed);
+    }
+
+    match /weeklyWindows/{docId} {
+      allow read: if true;
+      allow write: if docId == 'active' &&
+        hasOnlyKeys(request.resource.data, [
+          'weekLabel',
+          'startDate',
+          'endDate',
+          'weekKey',
+          'openDays',
+          'mixedRouteCodes',
+          'closesAt',
+          'isOpen',
+          'updatedAt'
+        ]) &&
+        isString(request.resource.data.weekLabel) &&
+        isValidDateString(request.resource.data.startDate) &&
+        isValidDateString(request.resource.data.endDate) &&
+        isWeekKey(request.resource.data.weekKey) &&
+        request.resource.data.openDays is list &&
+        request.resource.data.mixedRouteCodes is list &&
+        isBool(request.resource.data.isOpen);
+    }
+
+    match /weeklyAttendances/{docId} {
+      allow read: if true;
+
+      allow create, update: if
+        hasOnlyKeys(request.resource.data, [
+          'studentId',
+          'fullName',
+          'phoneNumber',
+          'route',
+          'routeCode',
+          'program',
+          'weekKey',
+          'weekLabel',
+          'selectedDays',
+          'daySelections',
+          'selectedGender',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidStudentId(request.resource.data.studentId) &&
+        isWeekKey(request.resource.data.weekKey) &&
+        docId == (request.resource.data.studentId + '_' + request.resource.data.weekKey) &&
+        request.resource.data.selectedDays is list &&
+        request.resource.data.daySelections is list;
+
+      allow delete: if true;
+    }
+
+    match /busSchedules/{scheduleId} {
+      allow read: if true;
+
+      allow create, update: if
+        hasOnlyKeys(request.resource.data, [
+          'bookingType',
+          'busName',
+          'routeName',
+          'routeCode',
+          'departureTime',
+          'serviceDate',
+          'isRecurring',
+          'activeDays',
+          'validFrom',
+          'validTo',
+          'bookingStartTime',
+          'bookingEndTime',
+          'bookingStartOffsetDays',
+          'bookingEndOffsetDays',
+          'bookingStartAt',
+          'bookingEndAt',
+          'capacity',
+          'bookedCount',
+          'isActive',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isString(request.resource.data.bookingType) &&
+        isString(request.resource.data.busName) &&
+        request.resource.data.capacity is number &&
+        request.resource.data.isActive is bool;
+
+      allow delete: if true;
+    }
+
+    match /busBookings/{bookingId} {
+      allow read: if true;
+
+      allow create, update: if
+        hasOnlyKeys(request.resource.data, [
+          'studentId',
+          'fullName',
+          'phoneNumber',
+          'program',
+          'route',
+          'routeCode',
+          'bookingType',
+          'serviceDate',
+          'scheduleId',
+          'busName',
+          'scheduleRouteName',
+          'departureTime',
+          'createdAt'
+        ]) &&
+        isValidStudentId(request.resource.data.studentId) &&
+        isString(request.resource.data.bookingType) &&
+        isValidDateString(request.resource.data.serviceDate) &&
+        isString(request.resource.data.scheduleId);
+
+      allow delete: if true;
+    }
+
+    match /bookingControls/{docId} {
+      allow read: if true;
+
+      allow write: if docId == 'active' &&
+        hasOnlyKeys(request.resource.data, [
+          'mode',
+          'manualServiceDate',
+          'earlyEnabled',
+          'lateEnabled',
+          'autoCleanupOldBookings',
+          'updatedAt'
+        ]) &&
+        isString(request.resource.data.mode) &&
+        request.resource.data.mode in ['auto', 'manual'] &&
+        isString(request.resource.data.manualServiceDate) &&
+        (
+          request.resource.data.manualServiceDate == '' ||
+          isValidDateString(request.resource.data.manualServiceDate)
+        ) &&
+        isBool(request.resource.data.earlyEnabled) &&
+        isBool(request.resource.data.lateEnabled) &&
+        isBool(request.resource.data.autoCleanupOldBookings);
+    }
+
+    match /supervisorAttendanceLogs/{logId} {
+      allow read: if true;
+
+      allow create, update: if
+        hasOnlyKeys(request.resource.data, [
+          'serviceDate',
+          'attendanceType',
+          'supervisorName',
+          'supervisorRouteCode',
+          'recordedRouteCode',
+          'scheduleId',
+          'busName',
+          'departureTime',
+          'studentId',
+          'fullName',
+          'program',
+          'studentRoute',
+          'studentRouteCode',
+          'recordedAt',
+          'source'
+        ]) &&
+        isValidDateString(request.resource.data.serviceDate) &&
+        isString(request.resource.data.attendanceType) &&
+        request.resource.data.attendanceType in ['going', 'return', 'early_bus', 'late_bus'] &&
+        isString(request.resource.data.supervisorName) &&
+        request.resource.data.supervisorName.size() > 0 &&
+        isString(request.resource.data.supervisorRouteCode) &&
+        isString(request.resource.data.recordedRouteCode) &&
+        isString(request.resource.data.scheduleId) &&
+        isString(request.resource.data.busName) &&
+        isString(request.resource.data.departureTime) &&
+        isValidStudentId(request.resource.data.studentId) &&
+        isString(request.resource.data.fullName) &&
+        isString(request.resource.data.program) &&
+        isString(request.resource.data.studentRoute) &&
+        isString(request.resource.data.studentRouteCode) &&
+        isString(request.resource.data.recordedAt) &&
+        isString(request.resource.data.source) &&
+        request.resource.data.source == 'supervisor_scanner';
+
+      allow delete: if true;
+    }
+  }
+}

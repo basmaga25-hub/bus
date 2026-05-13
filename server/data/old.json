@@ -1,0 +1,31 @@
+  
+  [
+  {
+    "fullName": "شيماء محمد عبدالحميد قطيط",
+    "studentId": "24100570",
+    "phoneNumber": "01222106029",
+    "receiptNumber": "AIU-Y24-D570-B7-6029",
+    "program": "علوم وهندسة الحاسب",
+    "routeCode": "B7",
+    "subscriptionType": "يومي",
+    "paidAmount": 13500,
+    "route": "جمال عبدالناصر",
+    "createdAt": "٠٦‏/٠٢‏/٢٠٢٦ ٠٧:٣١:٠٧ م",
+    "studentCardUrl": "https://res.cloudinary.com/dpqie7x0u/image/upload/v1771123921/grnfxko6fqi8eiuxhnn5.jpg",
+    "paymentReceiptUrl": "https://res.cloudinary.com/dpqie7x0u/image/upload/v1771123925/omvjp3holagkvsuyae34.png"
+  },
+  {
+    "fullName": "هاجر محمد عبدالحميد مصطفى",
+    "studentId": "22100428",
+    "receiptNumber": "AIU-Y22-W428-B7-5546",
+    "phoneNumber": "01281855546",
+    "program": "طب الأسنان",
+    "subscriptionType": "أسبوعي",
+    "route": "جمال عبدالناصر",
+    "routeCode": "B7",
+    "paidAmount": 4750,
+    "createdAt": "٠٢‏/٠٢‏/٢٠٢٦ ٠١:٠٤:١٢ م",
+    "studentCardUrl": "https://res.cloudinary.com/dd6bwxroa/image/upload/q_auto/f_auto/v1776079378/22100428_id_cg32oy.jpg",
+    "paymentReceiptUrl": "https://res.cloudinary.com/dpqie7x0u/image/upload/v1770841806/gfye1jhxag7ktpelyyxv.jpg"
+  }
+]

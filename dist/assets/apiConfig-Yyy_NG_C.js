@@ -1,0 +1,1 @@
+function n(t){return String(t).trim().replace(/\/+$/,"")}function s(t){const r=String(t||"").startsWith("/")?String(t):`/${String(t||"")}`,i=n("https://bus-attendance-production.up.railway.app");return i?`${i}${r}`:r}export{s as b};
